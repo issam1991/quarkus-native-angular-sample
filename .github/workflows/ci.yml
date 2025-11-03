@@ -21,6 +21,11 @@ jobs:
           MYSQL_PASSWORD: apppassword
         ports:
           - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
 
     steps:
     - uses: actions/checkout@v4
@@ -30,9 +35,6 @@ jobs:
       with:
         java-version: '21'
         distribution: 'temurin'
-    
-    - name: Make mvnw executable
-      run: chmod +x ./mvnw
     
     - name: Wait for MariaDB
       run: |
@@ -46,12 +48,14 @@ jobs:
           sleep 2
         done
         
-    - name: Run backend tests
-      run: ./mvnw test
+    - name: Run Quarkus backend tests
+      run: |
+        cd quarkus
+        mvn clean test
       env:
-        SPRING_DATASOURCE_URL: jdbc:mariadb://localhost:3306/userdb
-        SPRING_DATASOURCE_USERNAME: appuser
-        SPRING_DATASOURCE_PASSWORD: apppassword
+        QUARKUS_DATASOURCE_JDBC_URL: jdbc:mariadb://localhost:3306/userdb
+        QUARKUS_DATASOURCE_USERNAME: appuser
+        QUARKUS_DATASOURCE_PASSWORD: apppassword
         
     - name: Set up Node.js
       uses: actions/setup-node@v4

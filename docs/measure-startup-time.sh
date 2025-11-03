@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# Script to measure Spring Boot Native Image startup time
+# Script to measure Quarkus Native Image startup time
 # This script will build, start, and measure the actual startup time
 
-echo "🚀 Measuring Spring Boot Native Image Startup Time"
+echo "🚀 Measuring Quarkus Native Image Startup Time"
 echo "=================================================="
 
 # Clean up any existing containers
@@ -11,8 +11,10 @@ echo "🧹 Cleaning up existing containers..."
 docker-compose down -v
 
 # Build the native image
-echo "🔨 Building Spring Boot Native Image..."
-./mvnw -Pnative native:compile
+echo "🔨 Building Quarkus Native Image..."
+cd quarkus
+./mvnw -Pnative -Dquarkus.native.container-build=true clean package
+cd ..
 
 if [ $? -ne 0 ]; then
     echo "❌ Native compilation failed!"
@@ -30,7 +32,7 @@ echo "⏳ Waiting for database to be ready..."
 sleep 10
 
 # Start the application and measure startup time
-echo "🚀 Starting Spring Boot Native Application..."
+echo "🚀 Starting Quarkus Native Application..."
 echo "📊 Measuring startup time..."
 
 # Record start time
@@ -45,7 +47,7 @@ echo "⏳ Waiting for application to start..."
 
 # Check if application is responding
 for i in {1..30}; do
-    if curl -s http://localhost:8080/api/status > /dev/null 2>&1; then
+    if curl -s http://localhost:8080/api/users > /dev/null 2>&1; then
         # Record end time
         END_TIME=$(date +%s.%N)
         
@@ -59,7 +61,7 @@ for i in {1..30}; do
         
         # Get Docker stats
         echo "🐳 Docker Container Stats:"
-        docker stats --no-stream --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}\t{{.PIDs}}" | grep native-app
+        docker stats --no-stream --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}\t{{.PIDs}}" | grep quarkus-app
         
         # Get container logs for analysis
         echo "📝 Application Logs (first 10 lines):"

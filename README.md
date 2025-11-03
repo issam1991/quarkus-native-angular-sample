@@ -1,14 +1,14 @@
-# Native Spring Boot + Angular User Management System
+# Native Quarkus + Angular User Management System
 
-A full-stack web application demonstrating modern Java development with Spring Boot Native Image compilation and Angular frontend. This project showcases a complete user management system with REST API, database integration, and a responsive web interface.
+A full-stack web application demonstrating modern Java development with Quarkus Native Image compilation and Angular frontend. This project showcases a complete user management system with REST API, database integration, and a responsive web interface.
 
 ## 🚀 Features
 
-### Backend (Spring Boot Native)
+### Backend (Quarkus Native)
 - **Native Image Compilation**: Ultra-fast startup times with GraalVM native image
 - **RESTful API**: Complete CRUD operations for user management
-- **Database Integration**: MariaDB with JPA/Hibernate
-- **API Documentation**: Swagger/OpenAPI 3.0 integration
+- **Database Integration**: MariaDB with Hibernate ORM Panache
+- **API Documentation**: OpenAPI 3.0 / Swagger UI integration
 - **Docker Support**: Containerized deployment with Docker Compose
 - **CORS Configuration**: Cross-origin resource sharing enabled
 
@@ -23,7 +23,7 @@ A full-stack web application demonstrating modern Java development with Spring B
 
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Angular 20+   │    │  Spring Boot 3  │    │    MariaDB      │
+│   Angular 20+   │    │    Quarkus 3    │    │    MariaDB      │
 │   Frontend      │◄──►│   Native Image  │◄──►│    Database     │
 │   (Port 4200)   │    │   (Port 8080)   │    │   (Port 3306)   │
 └─────────────────┘    └─────────────────┘    └─────────────────┘
@@ -33,11 +33,11 @@ A full-stack web application demonstrating modern Java development with Spring B
 
 ### Backend
 - **Java 21** - Latest LTS version
-- **Spring Boot 3.4.0** - Modern Spring framework
-- **Spring Data JPA** - Database abstraction layer
+- **Quarkus 3.15.1** - Supersonic Subatomic Java framework
+- **Hibernate ORM Panache** - Simplified data access
 - **MariaDB** - Relational database
 - **GraalVM Native Image** - Native compilation
-- **SpringDoc OpenAPI** - API documentation
+- **SmallRye OpenAPI** - API documentation
 - **Maven** - Build tool
 
 ### Frontend
@@ -63,8 +63,8 @@ A full-stack web application demonstrating modern Java development with Spring B
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/issam1991/spring-boot-native-angular-sample
-cd spring-boot-native-angular-sample
+git clone https://github.com/issam1991/quarkus-native-angular-sample
+cd quarkus-native-angular-sample
 ```
 
 ### 2. Start the Database
@@ -74,14 +74,19 @@ docker-compose up mariadb -d
 
 ### 3. Build and Run Backend
 ```bash
+cd quarkus
+
+# Run in development mode
+./mvnw quarkus:dev
+
 # Build the application
 ./mvnw clean package
 
-# Run in JVM mode
-./mvnw spring-boot:run
+# Build native executable
+./mvnw clean package -Pnative
 
-# Or build native Docker image
-./mvnw spring-boot:build-image -Pnative
+# Build native Docker image
+./mvnw clean package -Pnative -Dquarkus.native.container-build=true
 ```
 
 ### 4. Build and Run Frontend
@@ -94,30 +99,46 @@ npm start
 ### 5. Access the Application
 - **Frontend**: http://localhost:4200
 - **Backend API**: http://localhost:8080
-- **API Documentation**: http://localhost:8080/swagger-ui.html
+- **API Documentation**: http://localhost:8080/q/swagger-ui
 
 ## 🐳 Docker Deployment
 
 ### Full Stack with Docker Compose
-```bash
-# Build the native Docker image first
-./mvnw spring-boot:build-image -Pnative
 
-# Start all services
+The Docker Compose setup uses a pre-built native Docker image. You need to build the native Docker image first:
+
+```bash
+# Build the native Docker image
+cd quarkus
+./mvnw -Pnative -Dquarkus.native.container-build=true -Dquarkus.container-image.build=true -Dquarkus.container-image.name=quarkus-native-users -Dquarkus.container-image.tag=latest clean package
+
+# Then start all services (from project root)
+cd ..
+docker-compose up -d
+```
+
+Alternatively, you can build the native executable first, then build the Docker image manually:
+```bash
+cd quarkus
+# Build native executable
+./mvnw -Pnative -Dquarkus.native.container-build=true clean package
+# Build Docker image
+docker build -f src/main/docker/Dockerfile.native -t quarkus-native-users:latest .
+cd ..
 docker-compose up -d
 ```
 
 This will start:
 - MariaDB database on port 3306
-- Spring Boot application on port 8080
-- Frontend can be served separately or built into the backend
+- Quarkus native application on port 8080
+- Frontend on port 4200
+
+**Note:** The `docker-compose.yml` expects the Docker image `quarkus-native-users:latest` to be available. Make sure you build it first using one of the methods above.
 
 ## 📚 API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/` | Welcome message |
-| GET | `/api/status` | Application status |
 | GET | `/api/users` | Get all users |
 | GET | `/api/users/{id}` | Get user by ID |
 | GET | `/api/users/count` | Get user count |
@@ -155,19 +176,19 @@ CREATE TABLE users (
 ## 🔧 Configuration
 
 ### Application Properties
-- Database connection: `src/main/resources/application.properties`
-- Native image configuration: `src/main/resources/application-native.properties`
+- Database connection: `quarkus/src/main/resources/application.properties`
 - Docker environment variables in `docker-compose.yml`
 
 ### Environment Variables
-- `SPRING_DATASOURCE_URL`: Database connection URL
-- `SPRING_DATASOURCE_USERNAME`: Database username
-- `SPRING_DATASOURCE_PASSWORD`: Database password
+- `QUARKUS_DATASOURCE_JDBC_URL`: Database connection URL
+- `QUARKUS_DATASOURCE_USERNAME`: Database username
+- `QUARKUS_DATASOURCE_PASSWORD`: Database password
 
 ## 🧪 Testing
 
 ### Backend Tests
 ```bash
+cd quarkus
 ./mvnw test
 ```
 
@@ -181,6 +202,8 @@ npm test
 
 ### Backend
 ```bash
+cd quarkus
+
 # Clean and compile
 ./mvnw clean compile
 
@@ -190,8 +213,11 @@ npm test
 # Package JAR
 ./mvnw package
 
+# Build native executable
+./mvnw clean package -Pnative
+
 # Build native Docker image
-./mvnw spring-boot:build-image -Pnative
+./mvnw clean package -Pnative -Dquarkus.native.container-build=true
 ```
 
 ### Frontend
@@ -225,8 +251,8 @@ npm run serve:ssr:user-management
 
 ## 🔍 Monitoring and Observability
 
-- **Health Checks**: Built-in Spring Boot Actuator endpoints
-- **API Documentation**: Interactive Swagger UI
+- **Health Checks**: Built-in Quarkus health endpoints
+- **API Documentation**: Interactive Swagger UI at `/q/swagger-ui`
 - **Database Monitoring**: Connection pool metrics
 - **Logging**: Structured logging with configurable levels
 
@@ -244,7 +270,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgments
 
-- Spring Boot team for the excellent framework
+- Quarkus team for the excellent framework
 - Angular team for the modern frontend framework
 - GraalVM team for native image compilation
 - MariaDB team for the reliable database
@@ -254,7 +280,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 If you have any questions or need help, please:
 - Open an issue on GitHub
 - Check the documentation
-- Review the API documentation at `/swagger-ui.html`
+- Review the API documentation at `/q/swagger-ui`
 
 ---
 

@@ -1,7 +1,7 @@
-# PowerShell script to measure Spring Boot Native Image startup time
+# PowerShell script to measure Quarkus Native Image startup time
 # This script will build, start, and measure the actual startup time
 
-Write-Host "🚀 Measuring Spring Boot Native Image Startup Time" -ForegroundColor Green
+Write-Host "🚀 Measuring Quarkus Native Image Startup Time" -ForegroundColor Green
 Write-Host "==================================================" -ForegroundColor Green
 
 # Clean up any existing containers
@@ -9,8 +9,10 @@ Write-Host "🧹 Cleaning up existing containers..." -ForegroundColor Yellow
 docker-compose down -v
 
 # Build the native image
-Write-Host "🔨 Building Spring Boot Native Image..." -ForegroundColor Yellow
-./mvnw.cmd -Pnative native:compile
+Write-Host "🔨 Building Quarkus Native Image..." -ForegroundColor Yellow
+cd quarkus
+./mvnw.cmd -Pnative -Dquarkus.native.container-build=true clean package
+cd ..
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Native compilation failed!" -ForegroundColor Red
@@ -28,7 +30,7 @@ Write-Host "⏳ Waiting for database to be ready..." -ForegroundColor Yellow
 Start-Sleep -Seconds 10
 
 # Start the application and measure startup time
-Write-Host "🚀 Starting Spring Boot Native Application..." -ForegroundColor Yellow
+Write-Host "🚀 Starting Quarkus Native Application..." -ForegroundColor Yellow
 Write-Host "📊 Measuring startup time..." -ForegroundColor Yellow
 
 # Record start time
@@ -49,7 +51,7 @@ $ApplicationReady = $false
 
 while ($Attempt -lt $MaxAttempts -and -not $ApplicationReady) {
     try {
-        $Response = Invoke-WebRequest -Uri "http://localhost:8080/api/status" -TimeoutSec 2 -ErrorAction SilentlyContinue
+        $Response = Invoke-WebRequest -Uri "http://localhost:8080/api/users" -TimeoutSec 2 -ErrorAction SilentlyContinue
         if ($Response.StatusCode -eq 200) {
             $ApplicationReady = $true
             $EndTime = Get-Date
@@ -61,7 +63,7 @@ while ($Attempt -lt $MaxAttempts -and -not $ApplicationReady) {
             
             # Get Docker stats
             Write-Host "🐳 Docker Container Stats:" -ForegroundColor Yellow
-            docker stats --no-stream --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}\t{{.PIDs}}" | Select-String "native-app"
+            docker stats --no-stream --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}\t{{.PIDs}}" | Select-String "quarkus-app"
             
             # Get container logs for analysis
             Write-Host "📝 Application Logs (first 10 lines):" -ForegroundColor Yellow

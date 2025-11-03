@@ -1,10 +1,15 @@
-
-version: '3.8'
+# Docker Compose configuration for Quarkus Native + Angular Full Stack
+# 
+# Prerequisites: Build the native Docker image first:
+#   cd quarkus
+#   ./mvnw -Pnative -Dquarkus.native.container-build=true -Dquarkus.container-image.build=true -Dquarkus.container-image.name=quarkus-native-users -Dquarkus.container-image.tag=latest clean package
+#
+# Then start services: docker-compose up -d
 
 services:
   mariadb:
-    image: mariadb:latest
-    container_name: native-mariadb
+    image: mariadb:12
+    container_name: quarkus-mariadb
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: userdb
@@ -22,15 +27,15 @@ services:
       timeout: 5s
       retries: 5
   app:
-    image: docker.io/library/native-native:0.0.1-SNAPSHOT
-    container_name: native-app
+    image: quarkus-native-users:latest
+    container_name: quarkus-app
     depends_on:
       mariadb:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/userdb
-      SPRING_DATASOURCE_USERNAME: appuser
-      SPRING_DATASOURCE_PASSWORD: apppassword
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:mariadb://mariadb:3306/userdb
+      QUARKUS_DATASOURCE_USERNAME: appuser
+      QUARKUS_DATASOURCE_PASSWORD: apppassword
     ports:
       - "8080:8080"
     networks:
@@ -44,7 +49,7 @@ services:
     build:
       context: ./front
       dockerfile: Dockerfile
-    container_name: native-frontend
+    container_name: quarkus-frontend
     ports:
       - "4200:80"
     depends_on:

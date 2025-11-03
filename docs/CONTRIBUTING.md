@@ -1,4 +1,4 @@
-# Contributing to Native Spring Boot + Angular User Management System
+# Contributing to Native Quarkus + Angular User Management System
 
 Thank you for your interest in contributing to this project! This document provides guidelines and information for contributors.
 
@@ -28,7 +28,8 @@ docker-compose up mariadb -d
 ./mvnw test
 
 # Start the application
-./mvnw spring-boot:run
+cd quarkus
+./mvnw quarkus:dev
 ```
 
 #### Frontend Setup
@@ -56,6 +57,7 @@ git checkout -b docs/your-documentation-update
 ### 5. Test Your Changes
 ```bash
 # Backend tests
+cd quarkus
 ./mvnw test
 
 # Frontend tests
@@ -109,7 +111,7 @@ When creating a PR, please include:
 
 ## 🎯 Areas for Contribution
 
-### Backend (Spring Boot)
+### Backend (Quarkus)
 - [ ] Add new API endpoints
 - [ ] Improve error handling
 - [ ] Add validation
@@ -200,7 +202,7 @@ When suggesting features:
 
 ## 📚 Resources
 
-- [Spring Boot Documentation](https://spring.io/projects/spring-boot)
+- [Quarkus Documentation](https://quarkus.io/)
 - [Angular Documentation](https://angular.io/docs)
 - [GraalVM Native Image](https://www.graalvm.org/latest/reference-manual/native-image/)
 - [Docker Documentation](https://docs.docker.com/)
@@ -211,7 +213,7 @@ When suggesting features:
 - Check existing issues and discussions
 - Ask questions in GitHub Discussions
 - Review the documentation
-- Check the API documentation at `/swagger-ui.html`
+- Check the API documentation at `/q/swagger-ui`
 
 ## 📝 License
 

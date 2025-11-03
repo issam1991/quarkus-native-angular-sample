@@ -35,6 +35,13 @@ buildNumber.properties
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.jar
 
+# Quarkus
+quarkus/target/
+*.native
+*-runner
+quarkus-app/
+lib/
+
 # Gradle
 .gradle
 build/

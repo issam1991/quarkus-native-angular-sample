@@ -4,7 +4,7 @@ graph LR
     end
     
     subgraph "Backend Layer"
-        B[Spring Boot 3<br/>Native Image<br/>Port 8080]
+        B[Quarkus 3<br/>Native Image<br/>Port 8080]
     end
     
     subgraph "Database Layer"
@@ -12,7 +12,7 @@ graph LR
     end
     
     A <-->|REST API| B
-    B <-->|JPA/Hibernate| C
+    B <-->|Hibernate ORM Panache| C
     
     style A fill:#e1f5fe
     style B fill:#f3e5f5

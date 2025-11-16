@@ -81,5 +81,15 @@
         <quarkus.container-image.tag>latest</quarkus.container-image.tag>
       </properties>
     </profile>
+    <profile>
+      <id>jvm</id>
+      <properties>
+        <quarkus.container-image.build>true</quarkus.container-image.build>
+        <quarkus.container-image.dockerfile>src/main/docker/Dockerfile.jvm</quarkus.container-image.dockerfile>
+        <quarkus.container-image.group>ghcr.io/issam1991</quarkus.container-image.group>
+        <quarkus.container-image.name>quarkus-jvm-users</quarkus.container-image.name>
+        <quarkus.container-image.tag>latest</quarkus.container-image.tag>
+      </properties>
+    </profile>
   </profiles>
 </project>

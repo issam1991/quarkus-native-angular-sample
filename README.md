@@ -87,6 +87,9 @@ cd quarkus
 
 # Build native Docker image
 ./mvnw clean package -Pnative -Dquarkus.native.container-build=true
+
+# Build JVM Docker image
+./mvnw clean package -Pjvm -Dquarkus.container-image.build=true
 ```
 
 ### 4. Build and Run Frontend
@@ -103,7 +106,7 @@ npm start
 
 ## 🐳 Docker Deployment
 
-### Full Stack with Docker Compose
+### Native Image Deployment
 
 The Docker Compose setup uses a pre-built native Docker image. You need to build the native Docker image first:
 
@@ -134,6 +137,38 @@ This will start:
 - Frontend on port 4200
 
 **Note:** The `docker-compose.yml` expects the Docker image `quarkus-native-users:latest` to be available. Make sure you build it first using one of the methods above.
+
+### JVM Deployment
+
+You can also run the application in JVM mode:
+
+```bash
+# Build the JVM Docker image
+cd quarkus
+./mvnw -Pjvm -Dquarkus.container-image.build=true -Dquarkus.container-image.name=quarkus-jvm-users -Dquarkus.container-image.tag=latest clean package
+
+# Then start all services (from project root)
+cd ..
+docker-compose -f docker-compose.jvm.yml up -d
+```
+
+This will start:
+- MariaDB database on port 3307
+- Quarkus JVM application on port 8081
+- Frontend on port 4201
+
+### Native vs JVM Comparison
+
+For a detailed performance comparison between Native Image and JVM deployments, see:
+- **[Quarkus Native vs JVM Comparison](./docs/quarkus-native-vs-jvm-comparison.md)** - Comprehensive analysis with real-world metrics
+
+You can also run the measurement scripts yourself:
+```powershell
+cd docs
+.\measure-quarkus-native.ps1  # Measure Native Image
+.\measure-quarkus-jvm.ps1      # Measure JVM
+.\compare-quarkus-versions.ps1  # Generate comparison report
+```
 
 ## 📚 API Endpoints
 

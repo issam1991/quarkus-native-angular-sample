@@ -1,0 +1,31 @@
+# Build stage
+FROM node:20-alpine AS build
+
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm ci
+
+# Build application
+COPY . .
+RUN npm run build
+
+# Production stage - using Node.js to serve
+# Note: Using Alpine base image for minimal size (even then, it's 141MB vs 53.2MB for nginx)
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install a simple HTTP server
+RUN npm install -g http-server
+
+# Copy Angular build
+COPY --from=build /app/dist/user-management/browser ./dist
+
+# Expose port
+EXPOSE 8080
+
+# Start HTTP server
+CMD ["http-server", "dist", "-p", "8080", "--host", "0.0.0.0"]
+

@@ -1,0 +1,15 @@
+# This Dockerfile expects a Quarkus JAR built at target/quarkus-app/
+# It uses a minimal Java 21 JRE image for JVM execution
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /work/
+RUN chown 1001 /work \
+    && chmod "g+rwX" /work \
+    && mkdir -p /work/application \
+    && chown -R 1001 /work/application
+
+COPY target/quarkus-app /work/application
+EXPOSE 8080
+USER 1001
+ENTRYPOINT ["java", "-jar", "/work/application/quarkus-run.jar"]
+
